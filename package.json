@@ -1,0 +1,23 @@
+{
+  "name": "coba-cline",
+  "version": "1.0.0",
+  "description": "",
+  "main": "app.js",
+  "scripts": {
+    "build": "tailwindcss -i ./src/input.css -o ./output.css --minify",
+    "dev": "tailwindcss -i ./src/input.css -o ./output.css --watch",
+    "test": "node --check app.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "basecoat-css": "^1.3.0",
+    "lucide": "^1.79.0"
+  }
+}

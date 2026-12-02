@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e9d5ff" />
+  <title>TaskFlow — To-Do List &amp; Kalender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="./output.css" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-shell relative isolate min-h-screen text-slate-900 antialiased">
+  <div class="ambient-blobs pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
+    <span class="ambient-blob ambient-blob-sky absolute -left-24 top-16 size-[28rem] rounded-full bg-sky-300/40 blur-3xl"></span>
+    <span class="ambient-blob ambient-blob-lavender absolute left-[38%] top-[-8rem] size-[30rem] rounded-full bg-violet-300/35 blur-3xl"></span>
+    <span class="ambient-blob ambient-blob-rose absolute bottom-[-10rem] right-[-5rem] size-[30rem] rounded-full bg-pink-300/35 blur-3xl"></span>
+    <span class="ambient-blob ambient-blob-mint absolute bottom-[-8rem] left-[12%] size-[24rem] rounded-full bg-emerald-200/35 blur-3xl"></span>
+  </div>
+
+  <div class="page-container relative z-10 mx-auto w-full max-w-[1280px] px-6 py-6 md:px-10">
+    <header class="app-header rounded-3xl border border-white/75 bg-white/60 shadow-[0_8px_30px_rgb(15,23,42,0.04)] backdrop-blur-md">
+    <div class="mx-auto flex max-w-none flex-col gap-4 px-5 py-4 sm:px-6 md:flex-row md:items-center md:justify-between">
+      <div class="flex items-center gap-3">
+        <div class="brand-mark flex size-11 items-center justify-center rounded-2xl border border-white/70 bg-white/65 text-sm font-bold tracking-tight text-slate-900 shadow-sm backdrop-blur-md">
+          TF
+        </div>
+        <div>
+          <h1 class="text-xl font-semibold tracking-tight text-slate-900">TaskFlow</h1>
+          <p class="text-xs text-slate-600">Rencanakan dengan ringan, selesaikan dengan fokus.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3 sm:justify-end">
+        <div class="clock-badge inline-flex min-w-40 items-center rounded-2xl border border-white/70 bg-white/65 px-4 py-2 shadow-sm shadow-slate-900/5 backdrop-blur-md" aria-label="Waktu saat ini">
+          <div class="min-w-0">
+            <p class="clock-live-label text-[9px] font-bold tracking-[0.16em] text-emerald-700">LIVE</p>
+            <time id="live-clock-time" class="block whitespace-nowrap font-mono text-base font-bold tabular-nums tracking-tight text-slate-900"></time>
+          </div>
+        </div>
+        <button type="button" id="open-new-task-btn" class="btn" data-variant="primary" data-size="lg">
+          <i data-lucide="plus" aria-hidden="true"></i>
+          <span>Add Task</span>
+        </button>
+      </div>
+    </div>
+    </header>
+
+  <main class="dashboard-main w-full pb-8 pt-4">
+    <div class="dashboard-layout">
+      <aside class="calendar-column">
+        <div class="dashboard-intro">
+          <p id="live-clock-date" class="date-eyebrow text-[10px] font-bold tracking-[0.12em] text-slate-600"></p>
+          <h2 class="dashboard-greeting text-2xl font-bold tracking-tight text-slate-900">Hari ini terasa lebih ringan.</h2>
+        </div>
+        <section class="glass-panel calendar-panel card rounded-2xl border border-white/75 bg-white/55 p-4 shadow-[0_8px_30px_rgb(15,23,42,0.04)] backdrop-blur-md sm:p-5" aria-labelledby="calendar-month-label">
+          <header class="calendar-header flex items-center justify-between gap-3">
+            <h2 id="calendar-month-label" class="text-base font-semibold text-slate-900">Desember 2026</h2>
+            <div class="calendar-actions flex items-center gap-2">
+              <button type="button" id="prev-month-btn" class="btn" data-variant="outline" data-size="icon" aria-label="Bulan sebelumnya">
+                <i data-lucide="chevron-left" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="today-btn" class="sr-only" aria-label="Kembali ke bulan ini">Hari ini</button>
+              <button type="button" id="next-month-btn" class="btn" data-variant="outline" data-size="icon" aria-label="Bulan berikutnya">
+                <i data-lucide="chevron-right" aria-hidden="true"></i>
+              </button>
+            </div>
+          </header>
+
+          <div class="calendar-weekdays grid grid-cols-7 gap-1 text-center text-slate-500" aria-hidden="true">
+            <span class="py-1 text-[9px] font-semibold">MIN</span>
+            <span class="py-1 text-[9px] font-semibold">SEN</span>
+            <span class="py-1 text-[9px] font-semibold">SEL</span>
+            <span class="py-1 text-[9px] font-semibold">RAB</span>
+            <span class="py-1 text-[9px] font-semibold">KAM</span>
+            <span class="py-1 text-[9px] font-semibold">JUM</span>
+            <span class="py-1 text-[9px] font-semibold">SAB</span>
+          </div>
+          <div id="calendar-grid" class="calendar-grid grid grid-cols-7 gap-1" role="group" aria-label="Tanggal kalender"></div>
+
+          <div class="calendar-legend flex items-center gap-2 border-t border-white/70 pt-3 text-[10px] text-slate-600">
+            <span class="size-2 rounded-full bg-violet-500"></span>
+            <span>Ada task pada tanggal ini</span>
+          </div>
+          <div id="calendar-filter-banner" class="selected-date-chip glass-surface hidden flex items-center justify-between gap-3 rounded-xl border border-white/70 bg-white/55 px-3 py-2">
+            <div class="text-[10px]">
+              <span class="font-semibold text-slate-700">Tanggal aktif:</span>
+              <strong id="selected-date-label" class="ml-1 font-semibold text-slate-900"></strong>
+            </div>
+            <button type="button" id="reset-date-filter-btn" class="btn" data-variant="ghost" data-size="sm">Reset</button>
+          </div>
+          <p class="calendar-helper text-xs text-slate-400">Pilih tanggal untuk memfilter task.</p>
+        </section>
+      </aside>
+
+      <section class="task-column" aria-label="Kelola task">
+        <header class="task-column-heading">
+          <h2 id="task-list-heading" class="text-lg font-semibold tracking-tight text-slate-900">Daftar task</h2>
+          <p class="mt-1 text-xs text-slate-600">Seret task untuk mengubah urutannya.</p>
+        </header>
+
+        <div class="task-toolbar glass-surface border border-white/75 shadow-[0_8px_30px_rgb(15,23,42,0.04)]">
+          <div class="tabs">
+            <div id="status-filter-tabs" class="status-filter-strip" role="tablist" aria-label="Filter status task">
+              <button type="button" role="tab" class="status-filter-btn" aria-selected="true" tabindex="0" data-status-filter="all">Semua</button>
+              <button type="button" role="tab" class="status-filter-btn" aria-selected="false" tabindex="-1" data-status-filter="active">Aktif</button>
+              <button type="button" role="tab" class="status-filter-btn" aria-selected="false" tabindex="-1" data-status-filter="completed">Selesai</button>
+            </div>
+          </div>
+          <div class="priority-picker" data-priority-prefix="Prioritas">
+            <span id="priority-filter-label" class="sr-only">Filter prioritas</span>
+            <button type="button" id="priority-filter-trigger" class="priority-filter-trigger" aria-labelledby="priority-filter-label priority-filter-value" aria-haspopup="listbox" aria-expanded="false" aria-controls="priority-filter-menu">
+              <span id="priority-filter-value" class="priority-filter-value">Prioritas: Semua</span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </button>
+            <div id="priority-filter-menu" class="priority-filter-menu" role="listbox" aria-labelledby="priority-filter-label" hidden>
+              <button type="button" class="priority-filter-option" role="option" aria-selected="true" data-priority-value="all">Semua prioritas</button>
+              <button type="button" class="priority-filter-option" role="option" aria-selected="false" data-priority-value="high">Tinggi</button>
+              <button type="button" class="priority-filter-option" role="option" aria-selected="false" data-priority-value="medium">Medium</button>
+              <button type="button" class="priority-filter-option" role="option" aria-selected="false" data-priority-value="low">Rendah</button>
+            </div>
+            <select id="priority-filter" class="sr-only" aria-hidden="true" tabindex="-1">
+              <option value="all">Semua</option>
+              <option value="high">Tinggi</option>
+              <option value="medium">Medium</option>
+              <option value="low">Rendah</option>
+            </select>
+          </div>
+          <div class="toolbar-actions">
+            <button type="button" id="export-json-btn" class="btn" data-variant="outline" aria-label="Export data task ke JSON">
+              <i data-lucide="download" aria-hidden="true"></i>Export JSON
+            </button>
+            <button type="button" id="import-json-btn" class="btn" data-variant="outline" aria-label="Import data task dari JSON">
+              <i data-lucide="upload" aria-hidden="true"></i>Import JSON
+            </button>
+            <input type="file" id="import-file-input" class="hidden" accept=".json,application/json" />
+          </div>
+          <div id="toolbar-date-info" class="task-date-toolbar-chip hidden items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-700">Task pada <strong id="toolbar-date-text" class="font-semibold text-slate-900"></strong></span>
+            <button type="button" id="toolbar-reset-date-btn" class="btn" data-variant="ghost" data-size="sm">Reset</button>
+          </div>
+        </div>
+
+        <ul id="task-list" class="task-list" aria-label="Daftar task dengan sisa waktu" aria-live="polite"></ul>
+        <div id="empty-state" class="empty-state glass-surface hidden rounded-2xl border border-dashed border-white/70 bg-white/40 py-12 text-center">
+          <div class="mx-auto mb-3 flex size-11 items-center justify-center rounded-full bg-violet-100/70 text-violet-600">
+            <i data-lucide="list-checks" aria-hidden="true"></i>
+          </div>
+          <h3 id="empty-state-title" class="text-sm font-semibold text-slate-900">Belum ada task</h3>
+          <p id="empty-state-subtitle" class="mt-1 text-sm text-slate-600">Gunakan tombol Tambah Task di bagian atas untuk membuat kegiatan baru.</p>
+        </div>
+        <p class="task-footer text-[9px] text-slate-500">Sinkronisasi selesai <span aria-hidden="true">/</span> Mode terang</p>
+      </section>
+    </div>
+  </main>
+  </div>
+
+  <dialog id="new-task-dialog" class="dialog new-task-dialog" aria-labelledby="new-task-heading" aria-describedby="new-task-description">
+    <div class="new-task-dialog-panel glass-dialog-panel">
+      <header class="modal-heading">
+        <div class="modal-title-group">
+          <div class="modal-icon-tile"><i data-lucide="plus" aria-hidden="true"></i></div>
+          <div>
+            <h2 id="new-task-heading" class="text-lg font-semibold text-slate-900">Tambah task baru</h2>
+            <p id="new-task-description" class="mt-1 text-sm text-slate-600">Atur detail dan waktu tugas dengan mudah.</p>
+          </div>
+        </div>
+        <form method="dialog" class="modal-close-form">
+          <button type="submit" class="modal-close-btn" aria-label="Tutup dialog Tambah task baru">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </form>
+      </header>
+      <form id="task-form" class="modal-form" novalidate>
+        <div class="field">
+          <label for="task-title" class="text-sm font-medium">Judul task <span class="text-red-600">*</span></label>
+          <input type="text" id="task-title" name="title" maxlength="120" placeholder="Tulis judul task yang jelas" required class="input modal-input" />
+        </div>
+        <div class="field">
+          <label for="task-description" class="text-sm font-medium">Deskripsi <span class="font-normal text-zinc-500">(opsional)</span></label>
+          <textarea id="task-description" name="description" rows="2" maxlength="300" placeholder="Tambahkan catatan atau detail kegiatan..." class="textarea modal-textarea"></textarea>
+        </div>
+        <div class="modal-field-grid">
+          <div class="field">
+            <label for="task-start-date-date" class="text-sm font-medium">Waktu mulai</label>
+            <div class="date-time-picker">
+              <input type="date" id="task-start-date-date" class="date-time-part date-time-date" aria-label="Tanggal mulai" />
+              <span class="date-time-separator" aria-hidden="true">·</span>
+              <input type="time" id="task-start-date-time" class="date-time-part date-time-time" step="60" aria-label="Jam dan menit waktu mulai" />
+            </div>
+            <input type="datetime-local" id="task-start-date" name="startDate" step="60" class="sr-only" aria-hidden="true" tabindex="-1" />
+          </div>
+          <div class="field">
+            <label for="task-due-date-date" class="text-sm font-medium">Waktu tenggat</label>
+            <div class="date-time-picker">
+              <input type="date" id="task-due-date-date" class="date-time-part date-time-date" aria-label="Tanggal tenggat" />
+              <span class="date-time-separator" aria-hidden="true">·</span>
+              <input type="time" id="task-due-date-time" class="date-time-part date-time-time" step="60" aria-label="Jam dan menit waktu tenggat" />
+            </div>
+            <input type="datetime-local" id="task-due-date" name="dueDate" step="60" class="sr-only" aria-hidden="true" tabindex="-1" />
+          </div>
+        </div>
+        <div class="modal-field-grid modal-priority-grid">
+          <div class="field">
+            <label id="task-priority-label" for="task-priority-trigger" class="text-sm font-medium">Prioritas</label>
+            <div class="priority-picker modal-priority-picker">
+              <button type="button" id="task-priority-trigger" class="priority-filter-trigger" aria-labelledby="task-priority-label task-priority-value" aria-haspopup="listbox" aria-expanded="false" aria-controls="task-priority-menu">
+                <span id="task-priority-value" class="priority-filter-value">Medium</span>
+                <i data-lucide="chevron-down" aria-hidden="true"></i>
+              </button>
+              <div id="task-priority-menu" class="priority-filter-menu" role="listbox" aria-labelledby="task-priority-label" hidden>
+                <button type="button" class="priority-filter-option" role="option" aria-selected="false" data-priority-value="low">Rendah</button>
+                <button type="button" class="priority-filter-option" role="option" aria-selected="true" data-priority-value="medium">Medium</button>
+                <button type="button" class="priority-filter-option" role="option" aria-selected="false" data-priority-value="high">Tinggi</button>
+              </div>
+              <select id="task-priority" name="priority" class="sr-only" aria-hidden="true" tabindex="-1">
+                <option value="low">Rendah</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">Tinggi</option>
+              </select>
+            </div>
+          </div>
+          <p class="remaining-hint"><span>Sisa waktu</span><span>Dihitung otomatis dari tenggat.</span></p>
+        </div>
+        <p id="form-error" class="hidden rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></p>
+        <footer class="modal-footer">
+          <p class="modal-footer-note">Perubahan tersimpan pada TaskFlow.</p>
+          <div class="modal-footer-actions">
+          <button type="button" id="cancel-new-task-btn" class="btn" data-variant="outline">Batal</button>
+          <button type="submit" id="submit-task-btn" class="btn" data-variant="primary">
+            <i data-lucide="plus" aria-hidden="true"></i>
+            <span>Tambah task</span>
+          </button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="edit-task-dialog" class="dialog edit-task-dialog" aria-labelledby="edit-task-heading" aria-describedby="edit-task-description">
+    <div class="edit-task-dialog-panel glass-dialog-panel">
+      <header class="modal-heading">
+        <div class="modal-title-group">
+          <div class="modal-icon-tile"><i data-lucide="pencil" aria-hidden="true"></i></div>
+          <div>
+            <h2 id="edit-task-heading" class="text-lg font-semibold text-slate-900">Edit task</h2>
+            <p id="edit-task-description" class="mt-1 text-sm text-slate-600">Atur detail dan waktu tugas dengan mudah.</p>
+          </div>
+        </div>
+        <form method="dialog" class="modal-close-form">
+          <button type="submit" class="modal-close-btn" aria-label="Tutup dialog Edit task">
+            <i data-lucide="x" aria-hidden="true"></i>
+          </button>
+        </form>
+      </header>
+      <form id="edit-task-form" class="modal-form" novalidate>
+        <div class="field">
+          <label for="edit-task-title" class="text-sm font-medium">Judul task <span class="text-red-600">*</span></label>
+          <input type="text" id="edit-task-title" name="title" maxlength="120" required class="input modal-input" />
+        </div>
+        <div class="field">
+          <label for="edit-task-description-input" class="text-sm font-medium">Deskripsi <span class="font-normal text-zinc-500">(opsional)</span></label>
+          <textarea id="edit-task-description-input" name="description" rows="2" maxlength="300" class="textarea modal-textarea"></textarea>
+        </div>
+        <div class="modal-field-grid">
+          <div class="field">
+            <label for="edit-task-start-date-date" class="text-sm font-medium">Waktu mulai</label>
+            <div class="date-time-picker">
+              <input type="date" id="edit-task-start-date-date" class="date-time-part date-time-date" aria-label="Tanggal mulai" />
+              <span class="date-time-separator" aria-hidden="true">·</span>
+              <input type="time" id="edit-task-start-date-time" class="date-time-part date-time-time" step="60" aria-label="Jam dan menit waktu mulai" />
+            </div>
+            <input type="datetime-local" id="edit-task-start-date" name="startDate" step="60" class="sr-only" aria-hidden="true" tabindex="-1" />
+          </div>
+          <div class="field">
+            <label for="edit-task-due-date-date" class="text-sm font-medium">Waktu tenggat</label>
+            <div class="date-time-picker">
+              <input type="date" id="edit-task-due-date-date" class="date-time-part date-time-date" aria-label="Tanggal tenggat" />
+              <span class="date-time-separator" aria-hidden="true">·</span>
+              <input type="time" id="edit-task-due-date-time" class="date-time-part date-time-time" step="60" aria-label="Jam dan menit waktu tenggat" />
+            </div>
+            <input type="datetime-local" id="edit-task-due-date" name="dueDate" step="60" class="sr-only" aria-hidden="true" tabindex="-1" />
+          </div>
+        </div>
+        <div class="modal-field-grid modal-priority-grid">
+          <div class="field">
+            <label id="edit-task-priority-label" for="edit-task-priority-trigger" class="text-sm font-medium">Prioritas</label>
+            <div class="priority-picker modal-priority-picker">
+              <button type="button" id="edit-task-priority-trigger" class="priority-filter-trigger" aria-labelledby="edit-task-priority-label edit-task-priority-value" aria-haspopup="listbox" aria-expanded="false" aria-controls="edit-task-priority-menu">
+                <span id="edit-task-priority-value" class="priority-filter-value">Rendah</span>
+                <i data-lucide="chevron-down" aria-hidden="true"></i>
+              </button>
+              <div id="edit-task-priority-menu" class="priority-filter-menu" role="listbox" aria-labelledby="edit-task-priority-label" hidden>
+                <button type="button" class="priority-filter-option" role="option" aria-selected="true" data-priority-value="low">Rendah</button>
+                <button type="button" class="priority-filter-option" role="option" aria-selected="false" data-priority-value="medium">Medium</button>
+                <button type="button" class="priority-filter-option" role="option" aria-selected="false" data-priority-value="high">Tinggi</button>
+              </div>
+              <select id="edit-task-priority" name="priority" class="sr-only" aria-hidden="true" tabindex="-1">
+                <option value="low" selected>Rendah</option>
+                <option value="medium">Medium</option>
+                <option value="high">Tinggi</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="edit-remaining-time">Sisa waktu <span class="readonly-label">/ read-only</span></label>
+            <output id="edit-remaining-time" class="remaining-time-output" aria-live="off">Tanpa tenggat</output>
+          </div>
+        </div>
+        <p id="edit-form-error" class="hidden rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert"></p>
+        <footer class="modal-footer">
+          <p class="modal-footer-note">Perubahan tersimpan setelah Anda memilih Simpan.</p>
+          <div class="modal-footer-actions">
+          <button type="button" id="cancel-edit-btn" class="btn" data-variant="outline">Batal</button>
+          <button type="submit" class="btn" data-variant="primary">Simpan</button>
+          </div>
+        </footer>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="delete-confirm-dialog" class="dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">
+    <div class="w-[calc(100%-2rem)] max-w-md rounded-xl border border-zinc-200 bg-white p-6 shadow-lg">
+      <header class="mb-5">
+        <h2 id="delete-dialog-title" class="text-lg font-semibold">Hapus task?</h2>
+        <p id="delete-dialog-description" class="mt-2 text-sm text-zinc-500">Task yang dihapus tidak dapat dipulihkan.</p>
+      </header>
+      <footer class="flex justify-end gap-2">
+        <form method="dialog"><button type="submit" class="btn" data-variant="outline">Batal</button></form>
+        <button type="button" id="confirm-delete-btn" class="btn" data-variant="destructive">Hapus task</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <dialog id="status-dialog" class="dialog" aria-labelledby="status-dialog-title" aria-describedby="status-dialog-description">
+    <div class="w-[calc(100%-2rem)] max-w-md rounded-xl border border-zinc-200 bg-white p-6 shadow-lg">
+      <header class="mb-5">
+        <h2 id="status-dialog-title" class="text-lg font-semibold"></h2>
+        <p id="status-dialog-description" class="mt-2 text-sm text-zinc-500"></p>
+      </header>
+      <footer class="flex justify-end">
+        <form method="dialog"><button type="submit" class="btn" data-variant="primary">Mengerti</button></form>
+      </footer>
+    </div>
+  </dialog>
+
+  <script src="./node_modules/lucide/dist/umd/lucide.min.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
